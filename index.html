@@ -1,1 +1,213 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J.A.R.V.I.S</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #070b12;
+  color: #e8f7ff;
+  font-family: Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+header {
+  width: 100%;
+  padding: 28px 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #142735;
+}
+
+.logo {
+  letter-spacing: 5px;
+  font-size: 19px;
+  color: #a9eaff;
+}
+
+.status {
+  color: #56dca8;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+main {
+  width: min(700px, 90%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 65px 0 30px;
+}
+
+.orb {
+  width: 175px;
+  height: 175px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #b5f5ff 0%, #38bce0 15%, #08719e 42%, #071b2c 72%);
+  box-shadow: 0 0 35px #087da8, 0 0 90px #07547b66;
+  animation: pulse 3s infinite ease-in-out;
+  margin-bottom: 35px;
+}
+
+@keyframes pulse {
+  50% { transform: scale(1.06); box-shadow: 0 0 55px #19b9e8, 0 0 110px #07547b88; }
+}
+
+h1 {
+  font-weight: 300;
+  letter-spacing: 9px;
+  font-size: 27px;
+  margin: 0;
+}
+
+.subtitle {
+  color: #66899d;
+  font-size: 12px;
+  letter-spacing: 3px;
+  margin: 13px 0 40px;
+}
+
+.chat {
+  width: 100%;
+  min-height: 170px;
+  border: 1px solid #17384b;
+  border-radius: 14px;
+  background: #0b1520;
+  padding: 20px;
+  margin-bottom: 15px;
+}
+
+.message {
+  color: #b8d7e5;
+  line-height: 1.6;
+  margin: 8px 0;
+  white-space: pre-wrap;
+}
+
+.input-area {
+  width: 100%;
+  display: flex;
+  gap: 10px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  background: #0b1520;
+  border: 1px solid #20465b;
+  border-radius: 10px;
+  padding: 16px;
+  color: white;
+  outline: none;
+}
+
+input:focus { border-color: #35bce7; }
+
+button {
+  background: #087da8;
+  color: white;
+  border: 0;
+  border-radius: 10px;
+  padding: 0 23px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+button:hover { background: #109acb; }
+button:disabled { opacity: .5; cursor: wait; }
+
+footer {
+  margin-top: 45px;
+  color: #426174;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">J.A.R.V.I.S</div>
+  <div class="status">● SYSTEM ONLINE</div>
+</header>
+
+<main>
+  <div class="orb"></div>
+  <h1>J.A.R.V.I.S</h1>
+  <div class="subtitle">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
+
+  <div class="chat" id="chat">
+    <div class="message">JARVIS: Good evening. All systems are standing by.</div>
+  </div>
+
+  <div class="input-area">
+    <input id="message" placeholder="Ask me anything..." autocomplete="off">
+    <button id="send">SEND</button>
+  </div>
+
+  <footer>PERSONAL AI ASSISTANT · VERSION 1.0</footer>
+</main>
+
+<script>
+const WORKER_URL = "YOUR_CLOUDFLARE_WORKER_URL";
+
+const input = document.getElementById("message");
+const chat = document.getElementById("chat");
+const send = document.getElementById("send");
+
+function addMessage(text) {
+  const div = document.createElement("div");
+  div.className = "message";
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+async function sendMessage() {
+  const message = input.value.trim();
+  if (!message) return;
+
+  addMessage("YOU: " + message);
+  input.value = "";
+  send.disabled = true;
+
+  try {
+    if (WORKER_URL === "YOUR_CLOUDFLARE_WORKER_URL") {
+      addMessage("JARVIS: Interface ready. AI connection coming soon.");
+      return;
+    }
+
+    const response = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message })
+    });
+
+    const data = await response.json();
+    addMessage("JARVIS: " + (data.reply || data.error || "No response."));
+  } catch (error) {
+    addMessage("JARVIS: Connection error. Please try again.");
+  } finally {
+    send.disabled = false;
+  }
+}
+
+send.addEventListener("click", sendMessage);
+
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter") sendMessage();
+});
+</script>
+
+</body>
+</html>
